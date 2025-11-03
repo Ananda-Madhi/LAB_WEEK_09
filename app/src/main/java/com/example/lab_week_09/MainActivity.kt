@@ -24,6 +24,13 @@ import androidx.compose.material3.TextField
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.items
+import android.R.attr.value
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,58 +43,85 @@ class MainActivity : ComponentActivity() {
                             //and set it as the color of the surface
                             color = MaterialTheme.colorScheme.background
                 ){
-                    val list = listOf("Tanu", "Tina", "Tono")
-                    Home(list)
+                    Home()
                 }
             }
         }
     }
 }
 @Composable
-fun Home(items: List<String>,){
+fun Home(){
+    val listData = remember { mutableStateListOf(
+        Student("Tanu"),
+        Student("Tina"),
+        Student("Tono")
+    )}
+    var inputField by remember { mutableStateOf(Student("")) }
+
+    HomeContent(
+        listData,
+        inputField,
+        { input -> inputField = inputField.copy(name = input) },
+        {
+            listData.add(inputField)
+            inputField = inputField.copy(name = "")
+        }
+    )
+
+
+
+
+}
+@Composable
+fun HomeContent(
+    listData: SnapshotStateList<Student>,
+    inputField: Student,
+    onInputValueChange: (String)-> Unit,
+    onButtonClick: ()-> Unit)
+{
     LazyColumn {
-        item {
+        item{
             Column(
                 modifier = Modifier.padding(16.dp).fillMaxSize(),
-
                 horizontalAlignment = Alignment.CenterHorizontally
-            )
-            {
-                Text(
-                    text = stringResource(id = R.string.enter_item),
+            ){
+                Text(text = stringResource(
+                    id = R.string.enter_item)
                 )
-                TextField(
-                    value = "",
-                            keyboardOptions = KeyboardOptions (
-                            keyboardType = KeyboardType.Number
-                            ),
+                        TextField(
+                        //Set the value of the input field
+                        value = inputField.name,
+                    //Set the keyboard type of the input field
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text
+                    ),
                     onValueChange = {
+                        onInputValueChange(it)
                     }
                 )
 
-                Button(onClick = { }) {
-                    Text(
-                        text = stringResource(
-                            id = R.string.button_click)
-                        )
+                Button(onClick = {
+                    onButtonClick()
+                }){
+                    Text(text = stringResource(
+                        id = R.string.button_click)
+                    )
                 }
             }
         }
-
-        items(items) { item ->
+        items(listData){ item->
             Column(
                 modifier = Modifier.padding(vertical = 4.dp).fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = item)
-
+                Text(text = item.name)
             }
         }
     }
+
 }
-@Preview(showBackground = true)
-@Composable
-fun PreviewHome() {
-    Home(listOf("Tanu", "Tina", "Tono"))
-}
+
+data class  Student(
+    var name: String
+)
 
