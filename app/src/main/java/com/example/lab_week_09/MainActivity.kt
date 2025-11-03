@@ -85,7 +85,7 @@ fun HomeContent(
                 modifier = Modifier.padding(16.dp).fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ){
-                Text(text = stringResource(
+                OnBackgroundTitleText(text = stringResource(
                     id = R.string.enter_item)
                 )
                         TextField(
@@ -100,12 +100,10 @@ fun HomeContent(
                     }
                 )
 
-                Button(onClick = {
+                PrimaryTextButton(text = stringResource(
+                    id = R.string.button_click)
+                ) {
                     onButtonClick()
-                }){
-                    Text(text = stringResource(
-                        id = R.string.button_click)
-                    )
                 }
             }
         }
@@ -114,7 +112,7 @@ fun HomeContent(
                 modifier = Modifier.padding(vertical = 4.dp).fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = item.name)
+                OnBackgroundItemText(text = item.name)
             }
         }
     }
